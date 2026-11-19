@@ -181,38 +181,19 @@
                     </div>
                     <div class="card-body">
                         <div class="mb-3">
-                            <label>Payment Method <span class="text-danger">*</span></label>
-                            <asp:RadioButtonList ID="rblPaymentMethod" runat="server" CssClass="form-check" RepeatDirection="Vertical">
-                                <asp:ListItem Value="CreditCard" Text="Credit Card" Selected="True"></asp:ListItem>
+                            <label for="ddlPaymentMethod">Payment Method <span class="text-danger">*</span></label>
+                            <asp:DropDownList ID="ddlPaymentMethod" runat="server" CssClass="form-control" AutoPostBack="true" OnSelectedIndexChanged="ddlPaymentMethod_SelectedIndexChanged">
+                                <asp:ListItem Value="CreditCard" Text="Credit Card"></asp:ListItem>
                                 <asp:ListItem Value="PayPal" Text="PayPal"></asp:ListItem>
+                                <asp:ListItem Value="Affirm" Text="Affirm"></asp:ListItem>
+                                <asp:ListItem Value="ApplePay" Text="Apple Pay"></asp:ListItem>
                                 <asp:ListItem Value="BankTransfer" Text="Bank Transfer"></asp:ListItem>
-                            </asp:RadioButtonList>
+                            </asp:DropDownList>
                         </div>
-
-                        <asp:Panel ID="pnlCreditCard" runat="server">
-                            <div class="alert alert-info">
-                                <i class="fa fa-info-circle"></i> <strong>Note:</strong> Credit card information is processed securely. 
-                                This is a demo - actual payment gateway integration required for production.
-                            </div>
-                            <div class="mb-3">
-                                <label for="txtCardName">Name on Card <span class="text-danger">*</span></label>
-                                <asp:TextBox ID="txtCardName" runat="server" CssClass="form-control" MaxLength="100"></asp:TextBox>
-                            </div>
-                            <div class="mb-3">
-                                <label for="txtCardNumber">Card Number <span class="text-danger">*</span></label>
-                                <asp:TextBox ID="txtCardNumber" runat="server" CssClass="form-control" MaxLength="19" placeholder="XXXX-XXXX-XXXX-XXXX"></asp:TextBox>
-                            </div>
-                            <div class="row">
-                                <div class="col-md-6 mb-3">
-                                    <label for="txtExpiryDate">Expiry Date <span class="text-danger">*</span></label>
-                                    <asp:TextBox ID="txtExpiryDate" runat="server" CssClass="form-control" placeholder="MM/YY" MaxLength="5"></asp:TextBox>
-                                </div>
-                                <div class="col-md-6 mb-3">
-                                    <label for="txtCVV">CVV <span class="text-danger">*</span></label>
-                                    <asp:TextBox ID="txtCVV" runat="server" CssClass="form-control" MaxLength="4" placeholder="XXX"></asp:TextBox>
-                                </div>
-                            </div>
-                        </asp:Panel>
+                        <asp:Label ID="lblPaymentDetailsStatus" runat="server" CssClass="d-block mb-2 text-muted"></asp:Label>
+                        <asp:Button ID="btnPaymentDetails" runat="server" Text="Enter Payment Details"
+                            CssClass="btn btn-outline-primary" OnClick="btnPaymentDetails_Click" CausesValidation="false" />
+                        <p class="small text-muted mt-2 mb-0">Payment details are entered on the next page. This demo does not connect to a payment provider.</p>
                     </div>
                 </div>
 
@@ -277,12 +258,12 @@
                     </div>
                 </div>
 
-                <!-- Security Badges -->
+                <!-- Demo Payment Notice -->
                 <div class="card">
                     <div class="card-body text-center">
-                        <i class="fa fa-lock fa-3x text-success mb-2"></i>
-                        <p class="mb-0"><small>Secure Checkout</small></p>
-                        <p><small class="text-muted">Your information is protected</small></p>
+                        <i class="fa fa-info-circle fa-3x text-primary mb-2"></i>
+                        <p class="mb-0"><small>Demo Checkout</small></p>
+                        <p><small class="text-muted">Payment processing is not connected</small></p>
                     </div>
                 </div>
             </div>

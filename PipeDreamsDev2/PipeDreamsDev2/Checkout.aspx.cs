@@ -26,11 +26,9 @@ namespace PipeDreamsDev2
         protected TextBox txtCity;
         protected DropDownList ddlState;
         protected TextBox txtZipCode;
-        protected RadioButtonList rblPaymentMethod;
-        protected TextBox txtCardName;
-        protected TextBox txtCardNumber;
-        protected TextBox txtExpiryDate;
-        protected TextBox txtCVV;
+        protected DropDownList ddlPaymentMethod;
+        protected Label lblPaymentDetailsStatus;
+        protected Button btnPaymentDetails;
         protected TextBox txtNotes;
         protected Button btnPlaceOrder;
         protected Repeater rptOrderItems;
@@ -43,20 +41,28 @@ namespace PipeDreamsDev2
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            List<CartItem> cartItems = SiteMaster.GetCartItems();
+            if (cartItems == null || cartItems.Count == 0)
+            {
+                Response.Redirect("~/Cart.aspx");
+                return;
+            }
+
+            LoadOrderSummary();
+
             if (!IsPostBack)
             {
-                // Check if cart has items
-                List<CartItem> cartItems = SiteMaster.GetCartItems();
-                if (cartItems == null || cartItems.Count == 0)
+                if (Request.QueryString["paymentComplete"] != "1")
                 {
-                    Response.Redirect("~/Cart.aspx");
-                    return;
+                    Session.Remove("CheckoutFormState");
+                    Session.Remove("CheckoutSelectedPaymentMethod");
+                    Session.Remove("CheckoutPaymentDetailsMethod");
                 }
 
-                LoadOrderSummary();
-                
                 // Pre-fill customer info if user is logged in
                 LoadCustomerInfo();
+                RestoreCheckoutForm();
+                UpdatePaymentDetailsStatus();
             }
         }
 
@@ -101,110 +107,173 @@ namespace PipeDreamsDev2
             }
         }
 
+        protected void ddlPaymentMethod_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            UpdatePaymentDetailsStatus();
+        }
+
+        protected void btnPaymentDetails_Click(object sender, EventArgs e)
+        {
+            string paymentMethod = ddlPaymentMethod.SelectedValue;
+            if (!IsSupportedPaymentMethod(paymentMethod))
+            {
+                ShowError("Please select a valid payment method.");
+                return;
+            }
+
+            SaveCheckoutForm();
+            Response.Redirect("~/PaymentDetails.aspx?method=" + Server.UrlEncode(paymentMethod));
+        }
+
         protected void btnPlaceOrder_Click(object sender, EventArgs e)
         {
-            if (Page.IsValid)
+            if (!Page.IsValid)
             {
-                try
+                return;
+            }
+
+            string paymentMethod = ddlPaymentMethod.SelectedValue;
+            if (!IsSupportedPaymentMethod(paymentMethod))
+            {
+                ShowError("Please select a valid payment method.");
+                return;
+            }
+
+            if (!string.Equals(Session["CheckoutPaymentDetailsMethod"] as string, paymentMethod, StringComparison.Ordinal))
+            {
+                SaveCheckoutForm();
+                Response.Redirect("~/PaymentDetails.aspx?method=" + Server.UrlEncode(paymentMethod));
+                return;
+            }
+
+            try
+            {
+                // Get cart items
+                List<CartItem> cartItems = SiteMaster.GetCartItems();
+
+                if (cartItems == null || cartItems.Count == 0)
                 {
-                    // Get cart items
-                    List<CartItem> cartItems = SiteMaster.GetCartItems();
-                    
-                    if (cartItems == null || cartItems.Count == 0)
-                    {
-                        ShowError("Your cart is empty. Please add items before checking out.");
-                        return;
-                    }
-
-                    // Create order object
-                    Order order = new Order
-                    {
-                        OrderId = GenerateOrderId(),
-                        OrderDate = DateTime.Now,
-                        FirstName = txtFirstName.Text.Trim(),
-                        LastName = txtLastName.Text.Trim(),
-                        Email = txtEmail.Text.Trim(),
-                        Phone = txtPhone.Text.Trim(),
-                        Address = txtAddress.Text.Trim(),
-                        Address2 = txtAddress2.Text.Trim(),
-                        City = txtCity.Text.Trim(),
-                        State = ddlState.SelectedValue,
-                        ZipCode = txtZipCode.Text.Trim(),
-                        PaymentMethod = rblPaymentMethod.SelectedValue,
-                        Subtotal = subtotal,
-                        Tax = tax,
-                        Shipping = shipping,
-                        Total = total,
-                        Notes = txtNotes.Text.Trim(),
-                        Status = "Pending",
-                        Items = cartItems
-                    };
-
-                    // Process payment (integrate with payment gateway)
-                    bool paymentSuccess = ProcessPayment(order);
-
-                    if (paymentSuccess)
-                    {
-                        // Save order to database/session
-                        SaveOrder(order);
-
-                        // Send confirmation email
-                        SendOrderConfirmationEmail(order);
-
-                        // Clear cart
-                        SiteMaster.ClearCart();
-
-                        // Redirect to confirmation page
-                        Response.Redirect($"~/OrderConfirmation.aspx?orderId={order.OrderId}");
-                    }
-                    else
-                    {
-                        ShowError("Payment processing failed. Please check your payment information and try again.");
-                    }
+                    ShowError("Your cart is empty. Please add items before checking out.");
+                    return;
                 }
-                catch (Exception ex)
+
+                // Create order object
+                Order order = new Order
                 {
-                    System.Diagnostics.Debug.WriteLine($"Checkout error: {ex.Message}");
-                    ShowError("An error occurred while processing your order. Please try again.");
+                    OrderId = GenerateOrderId(),
+                    OrderDate = DateTime.Now,
+                    FirstName = txtFirstName.Text.Trim(),
+                    LastName = txtLastName.Text.Trim(),
+                    Email = txtEmail.Text.Trim(),
+                    Phone = txtPhone.Text.Trim(),
+                    Address = txtAddress.Text.Trim(),
+                    Address2 = txtAddress2.Text.Trim(),
+                    City = txtCity.Text.Trim(),
+                    State = ddlState.SelectedValue,
+                    ZipCode = txtZipCode.Text.Trim(),
+                    PaymentMethod = paymentMethod,
+                    Subtotal = subtotal,
+                    Tax = tax,
+                    Shipping = shipping,
+                    Total = total,
+                    Notes = txtNotes.Text.Trim(),
+                    Status = "Pending",
+                    Items = cartItems
+                };
+
+                // Process payment (integrate with payment gateway)
+                bool paymentSuccess = ProcessPayment(order);
+
+                if (paymentSuccess)
+                {
+                    // Save order to database/session
+                    SaveOrder(order);
+
+                    // Send confirmation email
+                    SendOrderConfirmationEmail(order);
+
+                    // Clear cart
+                    SiteMaster.ClearCart();
+                    Session.Remove("CheckoutFormState");
+                    Session.Remove("CheckoutSelectedPaymentMethod");
+                    Session.Remove("CheckoutPaymentDetailsMethod");
+
+                    // Redirect to confirmation page
+                    Response.Redirect($"~/OrderConfirmation.aspx?orderId={order.OrderId}");
                 }
+                else
+                {
+                    ShowError("Payment processing failed. Please check your payment information and try again.");
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Checkout error: {ex.Message}");
+                ShowError("An error occurred while processing your order. Please try again.");
             }
         }
 
         private bool ProcessPayment(Order order)
         {
-            // TODO: Integrate with actual payment gateway (Stripe, PayPal, etc.)
-            // This is a simulation for demo purposes
-            
-            string paymentMethod = order.PaymentMethod;
-            
-            switch (paymentMethod)
+            // TODO: Integrate each payment method with its provider.
+            return IsSupportedPaymentMethod(order.PaymentMethod)
+                && string.Equals(Session["CheckoutPaymentDetailsMethod"] as string, order.PaymentMethod, StringComparison.Ordinal);
+        }
+
+        private bool IsSupportedPaymentMethod(string paymentMethod)
+        {
+            return paymentMethod == "CreditCard"
+                || paymentMethod == "PayPal"
+                || paymentMethod == "Affirm"
+                || paymentMethod == "ApplePay"
+                || paymentMethod == "BankTransfer";
+        }
+
+        private void SaveCheckoutForm()
+        {
+            Session["CheckoutFormState"] = new[]
             {
-                case "CreditCard":
-                    // Validate card information
-                    if (string.IsNullOrEmpty(txtCardName.Text) || 
-                        string.IsNullOrEmpty(txtCardNumber.Text) ||
-                        string.IsNullOrEmpty(txtExpiryDate.Text) ||
-                        string.IsNullOrEmpty(txtCVV.Text))
-                    {
-                        return false;
-                    }
-                    
-                    // In production: Process card with payment gateway
-                    // Example: Stripe.Charges.Create(...)
-                    return true;
-                    
-                case "PayPal":
-                    // Redirect to PayPal for payment
-                    // Store order and redirect
-                    return true;
-                    
-                case "BankTransfer":
-                    // Generate payment instructions
-                    return true;
-                    
-                default:
-                    return false;
+                txtFirstName.Text, txtLastName.Text, txtEmail.Text, txtPhone.Text,
+                txtAddress.Text, txtAddress2.Text, txtCity.Text, ddlState.SelectedValue,
+                txtZipCode.Text, txtNotes.Text
+            };
+            Session["CheckoutSelectedPaymentMethod"] = ddlPaymentMethod.SelectedValue;
+        }
+
+        private void RestoreCheckoutForm()
+        {
+            string[] values = Session["CheckoutFormState"] as string[];
+            if (values != null && values.Length == 10)
+            {
+                txtFirstName.Text = values[0];
+                txtLastName.Text = values[1];
+                txtEmail.Text = values[2];
+                txtPhone.Text = values[3];
+                txtAddress.Text = values[4];
+                txtAddress2.Text = values[5];
+                txtCity.Text = values[6];
+                if (ddlState.Items.FindByValue(values[7]) != null)
+                {
+                    ddlState.SelectedValue = values[7];
+                }
+                txtZipCode.Text = values[8];
+                txtNotes.Text = values[9];
             }
+
+            string selectedMethod = Session["CheckoutSelectedPaymentMethod"] as string;
+            if (IsSupportedPaymentMethod(selectedMethod))
+            {
+                ddlPaymentMethod.SelectedValue = selectedMethod;
+            }
+        }
+
+        private void UpdatePaymentDetailsStatus()
+        {
+            string selectedMethod = ddlPaymentMethod.SelectedValue;
+            bool detailsEntered = string.Equals(Session["CheckoutPaymentDetailsMethod"] as string, selectedMethod, StringComparison.Ordinal);
+            lblPaymentDetailsStatus.Text = detailsEntered
+                ? "Payment details entered for " + ddlPaymentMethod.SelectedItem.Text + "."
+                : "Payment details have not been entered for this method.";
         }
 
         private void SaveOrder(Order order)

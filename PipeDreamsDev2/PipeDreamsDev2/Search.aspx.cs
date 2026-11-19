@@ -114,7 +114,7 @@ namespace PipeDreamsDev2
                 {
                     PageName = "Home",
                     Title = "Pipe Dreams Developers - Home",
-                    Url = "~/Default.aspx",
+                    Url = "Default.aspx",
                     Description = "Welcome to Pipe Dreams Developers, your trusted partner in software development.",
                     Content = "home software development solutions custom applications web development mobile apps cloud services enterprise solutions innovation technology digital transformation"
                 },
@@ -122,7 +122,7 @@ namespace PipeDreamsDev2
                 {
                     PageName = "Services",
                     Title = "Our Services",
-                    Url = "~/Services.aspx",
+                    Url = "Services.aspx",
                     Description = "Explore our comprehensive range of software development services.",
                     Content = "services web development mobile app development cloud solutions custom software enterprise applications consulting agile development devops software engineering quality assurance testing maintenance support"
                 },
@@ -130,7 +130,7 @@ namespace PipeDreamsDev2
                 {
                     PageName = "Products",
                     Title = "Products & Pricing",
-                    Url = "~/Products.aspx",
+                    Url = "Products.aspx",
                     Description = "Discover our products and flexible pricing options.",
                     Content = "products pricing packages plans subscriptions enterprise solutions starter professional premium custom pricing free trial payment options billing"
                 },
@@ -138,7 +138,7 @@ namespace PipeDreamsDev2
                 {
                     PageName = "Contact",
                     Title = "Contact Us",
-                    Url = "~/Contact.aspx",
+                    Url = "Contact.aspx",
                     Description = "Get in touch with our team for any inquiries or support.",
                     Content = "contact us get in touch support customer service email phone address location royal city pennsylvania inquiries questions help assistance technical support sales"
                 },
@@ -146,7 +146,7 @@ namespace PipeDreamsDev2
                 {
                     PageName = "About",
                     Title = "About Us",
-                    Url = "~/About.aspx",
+                    Url = "About.aspx",
                     Description = "Learn more about Pipe Dreams Developers and our mission.",
                     Content = "about us company mission vision values team history experience expertise software development innovation commitment quality customer satisfaction"
                 },
@@ -154,7 +154,7 @@ namespace PipeDreamsDev2
                 {
                     PageName = "Support",
                     Title = "Support Center",
-                    Url = "~/Support.aspx",
+                    Url = "Support.aspx",
                     Description = "Access our support resources and help documentation.",
                     Content = "support help center documentation faq frequently asked questions troubleshooting guides tutorials knowledge base customer support technical assistance"
                 },
@@ -162,7 +162,7 @@ namespace PipeDreamsDev2
                 {
                     PageName = "Privacy",
                     Title = "Privacy Policy",
-                    Url = "~/Privacy.aspx",
+                    Url = "Privacy.aspx",
                     Description = "Read our privacy policy and data protection practices.",
                     Content = "privacy policy data protection personal information security cookies gdpr compliance terms conditions legal"
                 },
@@ -170,7 +170,7 @@ namespace PipeDreamsDev2
                 {
                     PageName = "Social",
                     Title = "Social Media",
-                    Url = "~/Social.aspx",
+                    Url = "Social.aspx",
                     Description = "Connect with us on social media platforms.",
                     Content = "social media facebook twitter linkedin instagram youtube follow us connect share"
                 },
@@ -178,7 +178,7 @@ namespace PipeDreamsDev2
                 {
                     PageName = "Cart",
                     Title = "Shopping Cart",
-                    Url = "~/Cart.aspx",
+                    Url = "Cart.aspx",
                     Description = "View your shopping cart and checkout.",
                     Content = "shopping cart checkout purchase buy order payment products items"
                 }

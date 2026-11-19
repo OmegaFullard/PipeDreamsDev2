@@ -76,22 +76,22 @@
                     </div>
                     <div class="card-body">
                         <div class="list-group list-group-flush">
-                            <a href="~/Default.aspx" runat="server" class="list-group-item list-group-item-action">
+                            <a href="Default.aspx" runat="server" class="list-group-item list-group-item-action">
                                 <i class="fa fa-home"></i> Home
                             </a>
-                            <a href="~/Services.aspx" runat="server" class="list-group-item list-group-item-action">
+                            <a href="Services.aspx" runat="server" class="list-group-item list-group-item-action">
                                 <i class="fa fa-cogs"></i> Services
                             </a>
-                            <a href="~/Products.aspx" runat="server" class="list-group-item list-group-item-action">
+                            <a href="Products.aspx" runat="server" class="list-group-item list-group-item-action">
                                 <i class="fa fa-shopping-cart"></i> Products & Pricing
                             </a>
-                            <a href="~/Contact.aspx" runat="server" class="list-group-item list-group-item-action">
+                            <a href="Contact.aspx" runat="server" class="list-group-item list-group-item-action">
                                 <i class="fa fa-envelope"></i> Contact Us
                             </a>
-                            <a href="~/About.aspx" runat="server" class="list-group-item list-group-item-action">
+                            <a href="About.aspx" runat="server" class="list-group-item list-group-item-action">
                                 <i class="fa fa-info-circle"></i> About Us
                             </a>
-                            <a href="~/Support.aspx" runat="server" class="list-group-item list-group-item-action">
+                            <a href="Support.aspx" runat="server" class="list-group-item list-group-item-action">
                                 <i class="fa fa-life-ring"></i> Support
                             </a>
                         </div>

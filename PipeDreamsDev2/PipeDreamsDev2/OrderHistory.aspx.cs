@@ -424,7 +424,7 @@ namespace PipeDreamsDev2
                             Description = "Sample product",
                             Price = 29.99m,
                             Quantity = random.Next(1, 5),
-                            ImageUrl = "~/images/product-placeholder.png"
+                            ImageUrl = "~/images/pro.png"
                         }
                     }
                 });
